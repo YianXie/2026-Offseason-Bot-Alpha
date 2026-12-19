@@ -54,10 +54,10 @@ public class RobotContainer {
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
 
-    // // Auto
+    // Auto
     private final Selectable<Command> autoChooser;
 
-    // // Subsystems
+    // Subsystems
     private final IntakeSubsystem intake = new IntakeSubsystem();
     private final FlywheelSubsystem flywheel = new FlywheelSubsystem();
     private final ElevatorSubsystem elevator = new ElevatorSubsystem();
@@ -70,10 +70,10 @@ public class RobotContainer {
                     () -> drivetrain.getState().Pose.getRotation().getDegrees(),
                     VisionConstants.CAM_2_TRUST_FACTOR));
 
-    // // Telemetry
+    // Telemetry
     private final SwerveTelemetry logger = new SwerveTelemetry(MaxSpeed);
 
-    // // Controllers
+    // Controllers
     private final CommandXboxController driverController = new CommandXboxController(0);
     private final CommandNiDsPS5Controller operatorController = new CommandNiDsPS5Controller(1);
 
@@ -205,7 +205,7 @@ public class RobotContainer {
                 .and(driverController.view().negate())
                 .whileTrue(elevator.manualJogCommand(ElevatorConstants.MANUAL_JOG_VOLTS));
 
-        // /* Flywheel */
+        /* Flywheel */
         operatorController.R1().whileTrue(flywheel.runAtVoltsCommand(FlywheelConstants.TEST_VOLTS));
         operatorController.R2().whileTrue(flywheel.runAtRpsCommand(FlywheelConstants.TEST_TARGET_RPS));
     }

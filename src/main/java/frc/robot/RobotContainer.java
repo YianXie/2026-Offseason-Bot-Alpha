@@ -15,28 +15,20 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.util.Units;
-import org.wpilib.driverstation.GenericHID.RumbleType;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.CommandNiDsPS5Controller;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.RobotModeTriggers;
-import org.wpilib.command2.button.Trigger;
 import org.wpilib.command2.sysid.SysIdRoutine.Direction;
 import frc.robot.commands.AimCommands;
 import frc.robot.commands.AlignCommands;
-import frc.robot.constants.ControllerConstants;
 import frc.robot.constants.subsystems.DrivetrainTunerConstants;
 import frc.robot.constants.subsystems.ElevatorConstants;
-import frc.robot.constants.subsystems.FlywheelConstants;
-import frc.robot.constants.subsystems.IntakeConstants;
 import frc.robot.constants.subsystems.VisionConstants;
 import frc.robot.subsystems.DrivetrainSubsystem;
 import frc.robot.subsystems.ElevatorSubsystem;
-import frc.robot.subsystems.FlywheelSubsystem;
-import frc.robot.subsystems.IntakeSubsystem;
 import frc.robot.subsystems.vision.LimelightCamera;
 import frc.robot.subsystems.vision.Vision;
 
@@ -58,8 +50,6 @@ public class RobotContainer {
     private final Selectable<Command> autoChooser;
 
     // Subsystems
-    private final IntakeSubsystem intake = new IntakeSubsystem();
-    private final FlywheelSubsystem flywheel = new FlywheelSubsystem();
     private final ElevatorSubsystem elevator = new ElevatorSubsystem();
     public final DrivetrainSubsystem drivetrain = DrivetrainTunerConstants.createDrivetrain();
     private final Vision vision = new Vision(
@@ -75,7 +65,6 @@ public class RobotContainer {
 
     // Controllers
     private final CommandXboxController driverController = new CommandXboxController(0);
-    private final CommandNiDsPS5Controller operatorController = new CommandNiDsPS5Controller(1);
 
     public RobotContainer() {
         // Configure the trigger bindings
@@ -98,14 +87,6 @@ public class RobotContainer {
     }
 
     private void configureDefaultCommands() {
-        intake.setDefaultCommand(intake.run(() -> {
-            if (intake.hasGamePiece()) {
-                intake.runAtVolts(IntakeConstants.HOLD_VOLTS);
-            } else {
-                intake.stop();
-            }
-        }));
-
         drivetrain.setDefaultCommand(drivetrain.applyRequest(
                 () -> drive.withVelocityX(
                         -driverController.getLeftY() * MaxSpeed)
@@ -167,64 +148,19 @@ public class RobotContainer {
         // Register the swerve telemetry
         drivetrain.registerTelemetry(logger::telemeterize);
 
-        /* Intake */
-
-        // Low-priority trigger must exclude the high-priority trigger
-        Trigger hasGamePiece = new Trigger(intake::hasGamePiece);
-        Trigger manualEjectButton = driverController.rightBumper();
-        Trigger manualIntakeButton = driverController.leftBumper().and(manualEjectButton.negate());
-        Trigger smartIntakeRequest = driverController
-                .leftTrigger()
-                .and(manualIntakeButton.negate())
-                .and(manualEjectButton.negate())
-                .and(hasGamePiece.negate());
-
-        // Smart intake
-        smartIntakeRequest.whileTrue(intake.runAtVoltsCommand(IntakeConstants.INTAKE_VOLTS));
-
-        // Manual intake
-        manualIntakeButton.whileTrue(intake.runAtVoltsCommand(IntakeConstants.INTAKE_VOLTS));
-
-        // Manual eject
-        manualEjectButton.whileTrue(intake.runAtVoltsCommand(IntakeConstants.EJECT_VOLTS));
-
-        // Controller rumble
-        hasGamePiece.onTrue(rumblePulse());
-
         /* Elevator */
 
-        operatorController.getHID().povUp().onTrue(elevator.goToStateCommand(ElevatorSubsystem.State.STEP_L3));
-        operatorController.getHID().povDown().onTrue(elevator.goToStateCommand(ElevatorSubsystem.State.HOME));
+        driverController.dpadUp().onTrue(elevator.goToStateCommand(ElevatorSubsystem.State.STEP_L3));
+        driverController.dpadDown().onTrue(elevator.goToStateCommand(ElevatorSubsystem.State.HOME));
 
-        operatorController.L1().onTrue(elevator.homeCommand());
+        driverController.leftBumper().onTrue(elevator.homeCommand());
 
         // Manual jogs
-        operatorController.square().and(driverController.menu().negate()).and(driverController.view().negate())
+        driverController.a().and(driverController.menu().negate()).and(driverController.view().negate())
                 .whileTrue(elevator.manualJogCommand(-ElevatorConstants.MANUAL_JOG_VOLTS));
-        operatorController.triangle().and(driverController.menu().negate())
+        driverController.y().and(driverController.menu().negate())
                 .and(driverController.view().negate())
                 .whileTrue(elevator.manualJogCommand(ElevatorConstants.MANUAL_JOG_VOLTS));
-
-        /* Flywheel */
-        operatorController.R1().whileTrue(flywheel.runAtVoltsCommand(FlywheelConstants.TEST_VOLTS));
-        operatorController.R2().whileTrue(flywheel.runAtRpsCommand(FlywheelConstants.TEST_TARGET_RPS));
-    }
-
-    private void setDriverControllerRumble(double intensity) {
-        driverController.getHID().setRumble(RumbleType.LEFT_RUMBLE, intensity);
-        driverController.getHID().setRumble(RumbleType.RIGHT_RUMBLE, intensity);
-    }
-
-    private Command rumblePulse() {
-        return Commands.startEnd(
-                () -> setDriverControllerRumble(ControllerConstants.RUMBLE_INTENSITY),
-                () -> setDriverControllerRumble(0.0))
-                .withTimeout(ControllerConstants.RUMBLE_DURATION_SECONDS)
-                .withName("Driver rumble pulse");
-    }
-
-    public void stopDriverControllerRumble() {
-        setDriverControllerRumble(0.0);
     }
 
     public void simulationPeriodic() {

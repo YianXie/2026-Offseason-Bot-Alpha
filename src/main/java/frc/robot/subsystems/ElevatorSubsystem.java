@@ -143,6 +143,7 @@ public class ElevatorSubsystem extends SubsystemBase {
         m_follower.getConfigurator().apply(cfgFollower);
 
         m_goal.setLineWeight(2.0);
+
         Telemetry.log("ElevatorMech", m_mech);
     }
 

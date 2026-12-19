@@ -31,11 +31,6 @@ public class SwerveTelemetry {
     public SwerveTelemetry(double maxSpeed) {
         MaxSpeed = maxSpeed;
         SignalLogger.start();
-
-        /* Set up the module state Mechanism2d telemetry */
-        for (int i = 0; i < 4; ++i) {
-            Telemetry.log("Module " + i, m_moduleMechanisms[i]);
-        }
     }
 
     /* What to publish over networktables for telemetry */
@@ -43,7 +38,8 @@ public class SwerveTelemetry {
 
     /* Robot swerve drive state */
     private final NetworkTable driveStateTable = inst.getTable("DriveState");
-    private final StructPublisher<Pose2d> drivePose = driveStateTable.getStructTopic("Pose", Pose2d.struct).publish();
+    private final StructPublisher<Pose2d> drivePose = driveStateTable.getStructTopic("Pose", Pose2d.struct)
+            .publish();
     private final StructPublisher<ChassisVelocities> driveSpeeds = driveStateTable
             .getStructTopic("Speeds", ChassisVelocities.struct).publish();
     private final StructArrayPublisher<SwerveModuleVelocity> driveModuleVelocities = driveStateTable
@@ -70,21 +66,29 @@ public class SwerveTelemetry {
     };
     /* A direction and length changing ligament for speed representation */
     private final MechanismLigament2d[] m_moduleSpeeds = new MechanismLigament2d[] {
-            m_moduleMechanisms[0].getRoot("RootSpeed", 0.5, 0.5).append(new MechanismLigament2d("Speed", 0.5, 0)),
-            m_moduleMechanisms[1].getRoot("RootSpeed", 0.5, 0.5).append(new MechanismLigament2d("Speed", 0.5, 0)),
-            m_moduleMechanisms[2].getRoot("RootSpeed", 0.5, 0.5).append(new MechanismLigament2d("Speed", 0.5, 0)),
-            m_moduleMechanisms[3].getRoot("RootSpeed", 0.5, 0.5).append(new MechanismLigament2d("Speed", 0.5, 0)),
+            m_moduleMechanisms[0].getRoot("RootSpeed", 0.5, 0.5)
+                    .append(new MechanismLigament2d("Speed", 0.5, 0)),
+            m_moduleMechanisms[1].getRoot("RootSpeed", 0.5, 0.5)
+                    .append(new MechanismLigament2d("Speed", 0.5, 0)),
+            m_moduleMechanisms[2].getRoot("RootSpeed", 0.5, 0.5)
+                    .append(new MechanismLigament2d("Speed", 0.5, 0)),
+            m_moduleMechanisms[3].getRoot("RootSpeed", 0.5, 0.5)
+                    .append(new MechanismLigament2d("Speed", 0.5, 0)),
     };
     /* A direction changing and length constant ligament for module direction */
     private final MechanismLigament2d[] m_moduleDirections = new MechanismLigament2d[] {
             m_moduleMechanisms[0].getRoot("RootDirection", 0.5, 0.5)
-                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0, new Color8Bit(Color.WHITE))),
+                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0,
+                            new Color8Bit(Color.WHITE))),
             m_moduleMechanisms[1].getRoot("RootDirection", 0.5, 0.5)
-                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0, new Color8Bit(Color.WHITE))),
+                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0,
+                            new Color8Bit(Color.WHITE))),
             m_moduleMechanisms[2].getRoot("RootDirection", 0.5, 0.5)
-                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0, new Color8Bit(Color.WHITE))),
+                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0,
+                            new Color8Bit(Color.WHITE))),
             m_moduleMechanisms[3].getRoot("RootDirection", 0.5, 0.5)
-                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0, new Color8Bit(Color.WHITE))),
+                    .append(new MechanismLigament2d("Direction", 0.1, 0, 0,
+                            new Color8Bit(Color.WHITE))),
     };
 
     private final double[] m_poseArray = new double[3];
@@ -108,8 +112,10 @@ public class SwerveTelemetry {
         SignalLogger.writeStruct("DriveState/Speeds", ChassisVelocities.struct, state.Velocity);
         SignalLogger.writeStructArray("DriveState/ModuleVelocities", SwerveModuleVelocity.struct,
                 state.ModuleVelocities);
-        SignalLogger.writeStructArray("DriveState/ModuleTargets", SwerveModuleVelocity.struct, state.ModuleTargets);
-        SignalLogger.writeStructArray("DriveState/ModulePositions", SwerveModulePosition.struct, state.ModulePositions);
+        SignalLogger.writeStructArray("DriveState/ModuleTargets", SwerveModuleVelocity.struct,
+                state.ModuleTargets);
+        SignalLogger.writeStructArray("DriveState/ModulePositions", SwerveModulePosition.struct,
+                state.ModulePositions);
         SignalLogger.writeDouble("DriveState/OdometryPeriod", state.OdometryPeriod, "seconds");
         SignalLogger.writeInteger("DriveState/FailedDaqs", state.FailedDaqs);
 
@@ -120,6 +126,11 @@ public class SwerveTelemetry {
         m_poseArray[1] = state.Pose.getY();
         m_poseArray[2] = state.Pose.getRotation().getDegrees();
         fieldPub.set(m_poseArray);
+
+        /* Set up the module state Mechanism2d telemetry */
+        for (int i = 0; i < 4; ++i) {
+            Telemetry.log("Module " + i, m_moduleMechanisms[i]);
+        }
 
         /* Telemeterize each module state to a Mechanism2d */
         for (int i = 0; i < 4; ++i) {

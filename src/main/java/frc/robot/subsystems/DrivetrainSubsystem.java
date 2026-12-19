@@ -27,9 +27,7 @@ import org.wpilib.networktables.StructPublisher;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.Alliance;
 import org.wpilib.system.Notifier;
 import org.wpilib.system.RobotController;
 import org.wpilib.telemetry.Telemetry;
@@ -156,9 +154,6 @@ public class DrivetrainSubsystem extends TunerSwerveDrivetrain implements Subsys
 
         /* Configure PathPlanner */
         configurePathPlanner();
-
-        /* Log the field */
-        Telemetry.log("Field", m_field2d);
     }
 
     /**
@@ -187,9 +182,6 @@ public class DrivetrainSubsystem extends TunerSwerveDrivetrain implements Subsys
 
         /* Configure PathPlanner */
         configurePathPlanner();
-
-        /* Log the field */
-        Telemetry.log("Field", m_field2d);
     }
 
     /**
@@ -233,9 +225,6 @@ public class DrivetrainSubsystem extends TunerSwerveDrivetrain implements Subsys
 
         /* Configure PathPlanner */
         configurePathPlanner();
-
-        /* Log the field */
-        Telemetry.log("Field", m_field2d);
     }
 
     /**
@@ -296,6 +285,9 @@ public class DrivetrainSubsystem extends TunerSwerveDrivetrain implements Subsys
 
         /* Update the internal field map with the robot position */
         m_field2d.setRobotPose(getState().Pose);
+
+        /* Log the field */
+        Telemetry.log("Field", m_field2d);
     }
 
     private void startSimThread() {
